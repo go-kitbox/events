@@ -51,7 +51,7 @@ func main() {
 	router := rpc.NewSubTypeRouter()
 
 	// 注册 calculate 子类型处理器
-	router.Register(SubTypeCalculate, func(payload json.RawMessage) (interface{}, error) {
+	router.Register(SubTypeCalculate, func(payload json.RawMessage) (any, error) {
 		var req CalculateRequest
 		if err := json.Unmarshal(payload, &req); err != nil {
 			return nil, err
@@ -63,7 +63,7 @@ func main() {
 	})
 
 	// 注册 echo 子类型处理器
-	router.Register(SubTypeEcho, func(payload json.RawMessage) (interface{}, error) {
+	router.Register(SubTypeEcho, func(payload json.RawMessage) (any, error) {
 		var req EchoRequest
 		if err := json.Unmarshal(payload, &req); err != nil {
 			return nil, err
@@ -75,7 +75,7 @@ func main() {
 	})
 
 	// 创建消息处理函数
-	handler := func(ctx context.Context, msg *rpc.Message) (interface{}, error) {
+	handler := func(ctx context.Context, msg *rpc.Message) (any, error) {
 		fmt.Printf("[Worker] 收到消息: Type=%s, SubType=%s\n", msg.Type, msg.SubType)
 
 		// 根据子类型路由到不同处理器

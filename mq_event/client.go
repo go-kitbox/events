@@ -230,7 +230,7 @@ func (c *Client) replyListener() {
 // 返回值:
 //   - *Message: 响应消息
 //   - error: 调用失败时返回错误
-func (c *Client) Call(ctx context.Context, payload interface{}) (*Message, error) {
+func (c *Client) Call(ctx context.Context, payload any) (*Message, error) {
 	results := c.CallAsync(ctx, payload)
 	select {
 	case result := <-results:
@@ -247,7 +247,7 @@ func (c *Client) Call(ctx context.Context, payload interface{}) (*Message, error
 //
 // 返回值:
 //   - <-chan *CallResult: 结果channel，调用方从中读取结果
-func (c *Client) CallAsync(ctx context.Context, payload interface{}) <-chan *CallResult {
+func (c *Client) CallAsync(ctx context.Context, payload any) <-chan *CallResult {
 	resultCh := make(chan *CallResult, 1)
 
 	go func() {

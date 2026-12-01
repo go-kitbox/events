@@ -72,7 +72,7 @@ func main() {
         WithReplyTopic("reply-topic").
         WithWorkerCount(10)
 
-    handler := func(ctx context.Context, msg *rpc.Message) (interface{}, error) {
+    handler := func(ctx context.Context, msg *rpc.Message) (any, error) {
         var req CalculateRequest
         if err := msg.ParsePayload(&req); err != nil {
             return nil, err
@@ -221,10 +221,10 @@ func asyncCall(client *rpc.Client) {
 
 ```go
 // 同步调用
-func (c *Client) Call(ctx context.Context, payload interface{}) (*Message, error)
+func (c *Client) Call(ctx context.Context, payload any) (*Message, error)
 
 // 异步调用 (返回 channel)
-func (c *Client) CallAsync(ctx context.Context, payload interface{}) <-chan *CallResult
+func (c *Client) CallAsync(ctx context.Context, payload any) <-chan *CallResult
 
 // 关闭客户端
 func (c *Client) Close() error
@@ -247,13 +247,13 @@ func (w *Worker) Stop() error
 
 ```go
 // 创建消息
-func NewMessage(payload interface{}) (*Message, error)
+func NewMessage(payload any) (*Message, error)
 
 // 解析负载
-func (m *Message) ParsePayload(target interface{}) error
+func (m *Message) ParsePayload(target any) error
 
 // 创建响应
-func CreateResponse(correlationID string, payload interface{}) (*Message, error)
+func CreateResponse(correlationID string, payload any) (*Message, error)
 ```
 
 ## 生产建议

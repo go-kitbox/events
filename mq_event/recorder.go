@@ -61,7 +61,7 @@ const (
 // MessageRecorder 消息记录器接口
 type MessageRecorder interface {
 	Record(record *MessageRecord) error
-	Update(correlationID string, updates map[string]interface{}) error
+	Update(correlationID string, updates map[string]any) error
 	GetByID(id uint) (*MessageRecord, error)
 	GetByCorrelationID(correlationID string) (*MessageRecord, error)
 	List(query *MessageQuery) ([]MessageRecord, int64, error)
@@ -161,7 +161,7 @@ func (r *defaultMessageRecorder) Record(record *MessageRecord) error {
 }
 
 // Update 更新消息记录
-func (r *defaultMessageRecorder) Update(correlationID string, updates map[string]interface{}) error {
+func (r *defaultMessageRecorder) Update(correlationID string, updates map[string]any) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -251,7 +251,7 @@ func (r *defaultMessageRecorder) List(query *MessageQuery) ([]MessageRecord, int
 // MarkSuccess 标记消息成功
 func (r *defaultMessageRecorder) MarkSuccess(correlationID string, response []byte, processingTime int64) error {
 	now := time.Now()
-	return r.Update(correlationID, map[string]interface{}{
+	return r.Update(correlationID, map[string]any{
 		"status":          StatusSuccess,
 		"response":        response,
 		"processing_time": processingTime,
@@ -262,7 +262,7 @@ func (r *defaultMessageRecorder) MarkSuccess(correlationID string, response []by
 // MarkFailed 标记消息失败
 func (r *defaultMessageRecorder) MarkFailed(correlationID string, errMsg string) error {
 	now := time.Now()
-	return r.Update(correlationID, map[string]interface{}{
+	return r.Update(correlationID, map[string]any{
 		"status":       StatusFailed,
 		"error_msg":    errMsg,
 		"completed_at": &now,
@@ -272,7 +272,7 @@ func (r *defaultMessageRecorder) MarkFailed(correlationID string, errMsg string)
 // MarkTimeout 标记消息超时
 func (r *defaultMessageRecorder) MarkTimeout(correlationID string) error {
 	now := time.Now()
-	return r.Update(correlationID, map[string]interface{}{
+	return r.Update(correlationID, map[string]any{
 		"status":       StatusTimeout,
 		"error_msg":    "请求超时",
 		"completed_at": &now,
@@ -286,7 +286,7 @@ func (r *noopMessageRecorder) Record(record *MessageRecord) error {
 	return nil
 }
 
-func (r *noopMessageRecorder) Update(correlationID string, updates map[string]interface{}) error {
+func (r *noopMessageRecorder) Update(correlationID string, updates map[string]any) error {
 	return nil
 }
 

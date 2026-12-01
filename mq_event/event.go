@@ -73,7 +73,7 @@ type EventBusConfig struct {
 // 返回值:
 //   - *Event: 新创建的事件实例
 //   - error: 创建失败时返回错误
-func NewEvent(eventType EventType, payload interface{}) (*Event, error) {
+func NewEvent(eventType EventType, payload any) (*Event, error) {
 	data, err := json.Marshal(payload)
 	if err != nil {
 		return nil, err
@@ -88,7 +88,7 @@ func NewEvent(eventType EventType, payload interface{}) (*Event, error) {
 }
 
 // NewEventWithSubType 创建带子类型的事件
-func NewEventWithSubType(eventType EventType, subType string, payload interface{}) (*Event, error) {
+func NewEventWithSubType(eventType EventType, subType string, payload any) (*Event, error) {
 	data, err := json.Marshal(payload)
 	if err != nil {
 		return nil, err
@@ -104,7 +104,7 @@ func NewEventWithSubType(eventType EventType, subType string, payload interface{
 }
 
 // ParsePayload 解析事件负载
-func (e *Event) ParsePayload(target interface{}) error {
+func (e *Event) ParsePayload(target any) error {
 	return json.Unmarshal(e.Payload, target)
 }
 

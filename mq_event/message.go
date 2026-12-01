@@ -37,7 +37,7 @@ type Message struct {
 // 返回值:
 //   - *Message: 新创建的消息实例
 //   - error: 序列化失败时返回错误
-func NewMessage(payload interface{}) (*Message, error) {
+func NewMessage(payload any) (*Message, error) {
 	data, err := json.Marshal(payload)
 	if err != nil {
 		return nil, err
@@ -61,7 +61,7 @@ func NewMessage(payload interface{}) (*Message, error) {
 // 返回值:
 //   - *Message: 新创建的消息实例
 //   - error: 序列化失败时返回错误
-func NewMessageWithType(msgType MessageType, subType string, payload interface{}) (*Message, error) {
+func NewMessageWithType(msgType MessageType, subType string, payload any) (*Message, error) {
 	data, err := json.Marshal(payload)
 	if err != nil {
 		return nil, err
@@ -106,7 +106,7 @@ func DecodeMessage(data []byte) (*Message, error) {
 //
 // 返回值:
 //   - error: 解析失败时返回错误
-func (m *Message) ParsePayload(target interface{}) error {
+func (m *Message) ParsePayload(target any) error {
 	return json.Unmarshal(m.Payload, target)
 }
 
@@ -117,7 +117,7 @@ func (m *Message) ParsePayload(target interface{}) error {
 //
 // 返回值:
 //   - error: 子类型不匹配或解析失败时返回错误
-func (m *Message) ParsePayloadBySubType(subType string, target interface{}) error {
+func (m *Message) ParsePayloadBySubType(subType string, target any) error {
 	if m.SubType != subType {
 		return fmt.Errorf("子类型不匹配: 期望 %s, 实际 %s", subType, m.SubType)
 	}
@@ -131,7 +131,7 @@ func (m *Message) ParsePayloadBySubType(subType string, target interface{}) erro
 //
 // 返回值:
 //   - error: 类型不匹配或解析失败时返回错误
-func (m *Message) ParsePayloadByType(msgType MessageType, target interface{}) error {
+func (m *Message) ParsePayloadByType(msgType MessageType, target any) error {
 	if m.Type != msgType {
 		return fmt.Errorf("消息类型不匹配: 期望 %s, 实际 %s", msgType, m.Type)
 	}
@@ -144,7 +144,7 @@ func (m *Message) ParsePayloadByType(msgType MessageType, target interface{}) er
 //
 // 返回值:
 //   - error: 序列化失败时返回错误
-func (m *Message) SetPayload(payload interface{}) error {
+func (m *Message) SetPayload(payload any) error {
 	data, err := json.Marshal(payload)
 	if err != nil {
 		return err
@@ -235,7 +235,7 @@ func (m *Message) IsError() bool {
 // 返回值:
 //   - *Message: 新创建的响应消息
 //   - error: 创建失败时返回错误
-func CreateResponse(correlationID string, payload interface{}) (*Message, error) {
+func CreateResponse(correlationID string, payload any) (*Message, error) {
 	data, err := json.Marshal(payload)
 	if err != nil {
 		return nil, err
@@ -259,7 +259,7 @@ func CreateResponse(correlationID string, payload interface{}) (*Message, error)
 // 返回值:
 //   - *Message: 新创建的响应消息
 //   - error: 创建失败时返回错误
-func CreateResponseWithSubType(correlationID string, subType string, payload interface{}) (*Message, error) {
+func CreateResponseWithSubType(correlationID string, subType string, payload any) (*Message, error) {
 	data, err := json.Marshal(payload)
 	if err != nil {
 		return nil, err
@@ -361,12 +361,12 @@ func ParseTypedPayload(data []byte) (*TypedPayload, error) {
 //
 // 返回值:
 //   - error: 解析失败时返回错误
-func ParsePayloadFromTypedPayload(tp *TypedPayload, target interface{}) error {
+func ParsePayloadFromTypedPayload(tp *TypedPayload, target any) error {
 	return json.Unmarshal(tp.Payload, target)
 }
 
 // SubTypeHandler 子类型处理器函数类型
-type SubTypeHandler func(payload json.RawMessage) (interface{}, error)
+type SubTypeHandler func(payload json.RawMessage) (any, error)
 
 // SubTypeRouter 子类型路由器
 // 用于根据子类型分发到不同的处理函数
@@ -394,9 +394,9 @@ func (r *SubTypeRouter) Register(subType string, handler SubTypeHandler) {
 //   - msg: RPC消息
 //
 // 返回值:
-//   - interface{}: 处理结果
+//   - any: 处理结果
 //   - error: 处理失败或未找到处理器时返回错误
-func (r *SubTypeRouter) Handle(msg *Message) (interface{}, error) {
+func (r *SubTypeRouter) Handle(msg *Message) (any, error) {
 	handler, ok := r.handlers[msg.SubType]
 	if !ok {
 		return nil, fmt.Errorf("未找到子类型 %s 的处理器", msg.SubType)

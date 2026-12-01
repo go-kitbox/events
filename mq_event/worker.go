@@ -17,9 +17,9 @@ import (
 //   - msg: 接收到的RPC消息
 //
 // 返回值:
-//   - interface{}: 响应数据
+//   - any: 响应数据
 //   - error: 处理错误
-type Handler func(ctx context.Context, msg *Message) (interface{}, error)
+type Handler func(ctx context.Context, msg *Message) (any, error)
 
 // Worker RPC工作器
 // 负责从Pulsar消费请求消息并调用处理函数
